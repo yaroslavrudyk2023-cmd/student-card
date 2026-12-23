@@ -1,0 +1,56 @@
+.student-card {
+  max-width: 480px;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--card-bg);
+  padding: 32px 36px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.student-card__name {
+  margin: 0 0 4px;
+  font-size: 32px;
+  line-height: 120%;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.student-card__group {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.student-card__about {
+  margin: 0 0 20px;
+}
+
+.student-card__hobbies-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 120%;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.student-card__hobbies {
+  margin: 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .student-card {
+    padding: 24px;
+  }
+
+  .student-card__name {
+    font-size: 26px;
+  }
+}
