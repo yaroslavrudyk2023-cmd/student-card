@@ -1,3 +1,24 @@
+.students-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.students-section__title {
+  margin: 0 0 28px;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--text-h);
+  text-align: center;
+}
+
+.students-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
 .student-card {
   max-width: 480px;
   width: 100%;
