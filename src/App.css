@@ -208,3 +208,8 @@
   border-color: #f59e0b;
   color: #92400e;
 }
+
+.filter-btn--clear {
+  background: transparent;
+  border-style: dashed;
+}
