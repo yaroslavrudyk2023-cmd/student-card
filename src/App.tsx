@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import StudentCard from './StudentCard';
 import './App.css';
 
@@ -9,6 +9,8 @@ interface Student {
   description: string;
   hobbies: string[];
 }
+
+const STORAGE_KEY = 'student-card:favorite-ids';
 
 const students: Student[] = [
   {
@@ -41,15 +43,43 @@ const students: Student[] = [
   },
 ];
 
+function loadFavoriteIds(): number[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter(
+      (item): item is number => typeof item === 'number' && Number.isFinite(item)
+    );
+  } catch {
+    return [];
+  }
+}
+
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(loadFavoriteIds);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(favoriteIds));
+    } catch {
+      // Ігноруємо помилки запису (наприклад, у приватному режимі або за браку квоти)
+    }
+  }, [favoriteIds]);
 
   const toggleFavorite = (id: number) => {
     setFavoriteIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+  };
+
+  const clearFavorites = () => {
+    setFavoriteIds([]);
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -103,6 +133,15 @@ function App() {
               >
                 Лише обрані ({favoriteIds.length})
               </button>
+              {favoriteIds.length > 0 && (
+                <button
+                  type="button"
+                  className="filter-btn filter-btn--clear"
+                  onClick={clearFavorites}
+                >
+                  Очистити обраних
+                </button>
+              )}
             </div>
 
             <p className="search-panel__count">
