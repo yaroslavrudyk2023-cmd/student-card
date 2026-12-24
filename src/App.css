@@ -126,3 +126,56 @@
   margin-top: 4px;
 }
 }
+.search-panel {
+  max-width: 640px;
+  margin: 0 auto 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.search-panel__controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-panel__input {
+  flex: 1 1 260px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+.search-panel__clear {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-panel__count {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+  text-align: center;
+}
+
+.students-empty {
+  margin: 32px 0;
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-h);
+}
