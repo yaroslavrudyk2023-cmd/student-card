@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import AddStudentForm, { type NewStudentInput } from './AddStudentForm';
 import StudentCard from './StudentCard';
 import './App.css';
 
@@ -10,9 +11,10 @@ interface Student {
   hobbies: string[];
 }
 
-const STORAGE_KEY = 'student-card:favorite-ids';
+const FAVORITES_STORAGE_KEY = 'student-card:favorite-ids';
+const STUDENTS_STORAGE_KEY = 'student-card:students';
 
-const students: Student[] = [
+const defaultStudents: Student[] = [
   {
     id: 1,
     name: 'Ярослав Рудик',
@@ -43,9 +45,38 @@ const students: Student[] = [
   },
 ];
 
+function isValidStudent(item: unknown): item is Student {
+  if (!item || typeof item !== 'object') return false;
+  const candidate = item as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'number' &&
+    Number.isFinite(candidate.id) &&
+    typeof candidate.name === 'string' &&
+    typeof candidate.group === 'string' &&
+    typeof candidate.description === 'string' &&
+    Array.isArray(candidate.hobbies) &&
+    candidate.hobbies.every((hobby) => typeof hobby === 'string')
+  );
+}
+
+function loadStudents(): Student[] {
+  try {
+    const raw = window.localStorage.getItem(STUDENTS_STORAGE_KEY);
+    if (!raw) return defaultStudents;
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return defaultStudents;
+
+    const validStudents = parsed.filter(isValidStudent);
+    return validStudents.length > 0 ? validStudents : defaultStudents;
+  } catch {
+    return defaultStudents;
+  }
+}
+
 function loadFavoriteIds(): number[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
     if (!raw) return [];
 
     const parsed: unknown = JSON.parse(raw);
@@ -60,17 +91,41 @@ function loadFavoriteIds(): number[] {
 }
 
 function App() {
+  const [students, setStudents] = useState<Student[]>(loadStudents);
   const [searchQuery, setSearchQuery] = useState('');
   const [favoriteIds, setFavoriteIds] = useState<number[]>(loadFavoriteIds);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(favoriteIds));
+      window.localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(students));
     } catch {
-      // Ігноруємо помилки запису (наприклад, у приватному режимі або за браку квоти)
+      // Ігноруємо помилки запису в localStorage
+    }
+  }, [students]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        FAVORITES_STORAGE_KEY,
+        JSON.stringify(favoriteIds)
+      );
+    } catch {
+      // Ігноруємо помилки запису в localStorage
     }
   }, [favoriteIds]);
+
+  const handleAddStudent = (newStudent: NewStudentInput) => {
+    const nextId =
+      students.reduce((maxId, student) => Math.max(maxId, student.id), 0) + 1;
+
+    const createdStudent: Student = {
+      id: nextId,
+      ...newStudent,
+    };
+
+    setStudents((prev) => [createdStudent, ...prev]);
+  };
 
   const toggleFavorite = (id: number) => {
     setFavoriteIds((prev) =>
@@ -93,7 +148,9 @@ function App() {
   return (
     <main className="page">
       <section className="students-section">
-        <h1 className="students-section__title">Студенти нашої групи</h1>
+        <h1 className="students-section__title">Довідник студентів</h1>
+
+        <AddStudentForm onAddStudent={handleAddStudent} />
 
         <div className="search-panel">
           <div className="search-panel__controls">
