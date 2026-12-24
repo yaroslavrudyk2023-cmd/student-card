@@ -43,11 +43,22 @@ const students: Student[] = [
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+
+  const toggleFavorite = (id: number) => {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredStudents = students.filter((student) =>
-    student.name.toLowerCase().includes(normalizedQuery)
-  );
+
+  const filteredStudents = students.filter((student) => {
+    const matchesSearch = student.name.toLowerCase().includes(normalizedQuery);
+    const matchesFavorite = !onlyFavorites || favoriteIds.includes(student.id);
+    return matchesSearch && matchesFavorite;
+  });
 
   return (
     <main className="page">
@@ -76,9 +87,28 @@ function App() {
             )}
           </div>
 
-          <p className="search-panel__count">
-            Знайдено студентів: {filteredStudents.length}
-          </p>
+          <div className="filter-bar">
+            <div className="filter-bar__tabs">
+              <button
+                type="button"
+                className={`filter-btn ${!onlyFavorites ? 'is-active' : ''}`}
+                onClick={() => setOnlyFavorites(false)}
+              >
+                Усі студенти ({students.length})
+              </button>
+              <button
+                type="button"
+                className={`filter-btn ${onlyFavorites ? 'is-active' : ''}`}
+                onClick={() => setOnlyFavorites(true)}
+              >
+                Лише обрані ({favoriteIds.length})
+              </button>
+            </div>
+
+            <p className="search-panel__count">
+              Обрано: {favoriteIds.length} | Показано: {filteredStudents.length}
+            </p>
+          </div>
         </div>
 
         {filteredStudents.length > 0 ? (
@@ -86,15 +116,22 @@ function App() {
             {filteredStudents.map((student) => (
               <StudentCard
                 key={student.id}
+                id={student.id}
                 name={student.name}
                 group={student.group}
                 description={student.description}
                 hobbies={student.hobbies}
+                isFavorite={favoriteIds.includes(student.id)}
+                onToggleFavorite={toggleFavorite}
               />
             ))}
           </div>
         ) : (
-          <p className="students-empty">Студентів не знайдено</p>
+          <p className="students-empty">
+            {onlyFavorites
+              ? 'Обраних студентів за таким запитом не знайдено'
+              : 'Студентів не знайдено'}
+          </p>
         )}
       </section>
     </main>
