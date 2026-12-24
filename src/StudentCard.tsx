@@ -1,15 +1,25 @@
 import { useState } from 'react';
 
 interface StudentCardProps {
+  id: number;
   name: string;
   group: string;
   description: string;
   hobbies: string[];
+  isFavorite: boolean;
+  onToggleFavorite: (id: number) => void;
 }
 
-function StudentCard({ name, group, description, hobbies }: StudentCardProps) {
+function StudentCard({
+  id,
+  name,
+  group,
+  description,
+  hobbies,
+  isFavorite,
+  onToggleFavorite,
+}: StudentCardProps) {
   const [showHobbies, setShowHobbies] = useState(true);
-  const [isFavorite, setIsFavorite] = useState(false);
 
   return (
     <article
@@ -37,7 +47,7 @@ function StudentCard({ name, group, description, hobbies }: StudentCardProps) {
           className={`student-card__btn student-card__btn--favorite ${
             isFavorite ? 'is-active' : ''
           }`}
-          onClick={() => setIsFavorite((prev) => !prev)}
+          onClick={() => onToggleFavorite(id)}
         >
           {isFavorite ? 'Прибрати з обраних' : 'Додати до обраних'}
         </button>
