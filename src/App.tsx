@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import StudentCard from './StudentCard';
 import './App.css';
 
@@ -41,21 +42,60 @@ const students: Student[] = [
 ];
 
 function App() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredStudents = students.filter((student) =>
+    student.name.toLowerCase().includes(normalizedQuery)
+  );
+
   return (
     <main className="page">
       <section className="students-section">
         <h1 className="students-section__title">Студенти нашої групи</h1>
-        <div className="students-list">
-          {students.map((student) => (
-            <StudentCard
-              key={student.id}
-              name={student.name}
-              group={student.group}
-              description={student.description}
-              hobbies={student.hobbies}
+
+        <div className="search-panel">
+          <div className="search-panel__controls">
+            <input
+              type="text"
+              className="search-panel__input"
+              placeholder="Пошук за ім’ям або прізвищем..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Пошук студентів за ім’ям або прізвищем"
             />
-          ))}
+
+            {searchQuery && (
+              <button
+                type="button"
+                className="search-panel__clear"
+                onClick={() => setSearchQuery('')}
+              >
+                Очистити
+              </button>
+            )}
+          </div>
+
+          <p className="search-panel__count">
+            Знайдено студентів: {filteredStudents.length}
+          </p>
         </div>
+
+        {filteredStudents.length > 0 ? (
+          <div className="students-list">
+            {filteredStudents.map((student) => (
+              <StudentCard
+                key={student.id}
+                name={student.name}
+                group={student.group}
+                description={student.description}
+                hobbies={student.hobbies}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="students-empty">Студентів не знайдено</p>
+        )}
       </section>
     </main>
   );
