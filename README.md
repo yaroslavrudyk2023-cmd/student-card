@@ -1,41 +1,32 @@
-# Калькулятор бюджету подорожі
+# React + TypeScript + Vite
 
-Навчальний React-застосунок для планування витрат на подорож: задається назва подорожі та загальний бюджет, додаються заплановані витрати за категоріями, а застосунок автоматично підраховує суму витрат, залишок коштів, відсоток використання бюджету й попереджає про перевищення.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-## Запуск
+Currently, two official plugins are available:
 
-1. Встановіть Node.js та npm.
-2. У папці проєкту виконайте:
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-```bash
-npm install
-npm run dev
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the Oxlint configuration
+
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
 
-3. Відкрийте у браузері адресу, яку покаже термінал (зазвичай http://localhost:5173).
-
-Для production-збірки: `npm run build`, для перегляду зібраної версії: `npm run preview`.
-
-## Можливості
-
-- Налаштування подорожі: назва (не порожня) та бюджет (додатне число).
-- Додавання витрат: назва, категорія (Транспорт, Проживання, Харчування, Розваги, Інше), ціна за одиницю, кількість; валідація з повідомленнями про помилки, введені значення зберігаються.
-- Список витрат у вигляді таблиці: назва, категорія, ціна, кількість, загальна вартість (ціна × кількість) та кнопка видалення.
-- Підсумок: бюджет, сума всіх витрат, залишок; при перевищенні — сума перевищення червоним кольором та індикатор використання бюджету (текст показує фактичний відсоток, навіть понад 100%).
-- Фільтр за категорією з варіантом «Усі категорії»; поруч показується сума витрат у вибраній категорії, загальний підсумок завжди враховує всі витрати.
-- Збереження у localStorage: назва подорожі, бюджет і список витрат відновлюються після перезавантаження; пошкоджені дані не ламають застосунок.
-- Кнопка «Очистити план» з підтвердженням дії.
-- Адаптивна верстка для телефонів і комп'ютерів, підписи до полів, видимий фокус для керування клавіатурою.
-
-## Структура
-
-- `src/App.tsx` — стан застосунку, збереження даних, обчислення підсумків.
-- `src/TripSettings.tsx` — форма назви подорожі та бюджету.
-- `src/ExpenseForm.tsx` — форма додавання витрати з валідацією.
-- `src/ExpenseList.tsx` — таблиця витрат, фільтр за категорією, видалення.
-- `src/BudgetSummary.tsx` — підсумок бюджету та індикатор використання.
-- `src/types.ts`, `src/storage.ts` — типи, валідація та робота з localStorage.
-
-## Приклад перевірки
-
-Бюджет 10 000 грн, витрати: «Квиток на потяг» (Транспорт, 800 грн × 2 = 1600 грн), «Ніч у готелі» (Проживання, 1200 грн × 3 = 3600 грн), «Обід» (Харчування, 300 грн × 4 = 1200 грн). Очікувано: витрати 6400 грн, залишок 3600 грн, використано 64%. Після вибору фільтра «Транспорт» у списку лишається квиток на 1600 грн, а загальні витрати — 6400 грн.
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
