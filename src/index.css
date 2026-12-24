@@ -4,11 +4,15 @@
   --text: #4b5563;
   --text-h: #111827;
   --accent: #0f766e;
+  --accent-dark: #115e59;
+  --accent-light: #ccfbf1;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
   --border: #e5e7eb;
   --shadow: rgba(15, 23, 42, 0.08) 0 12px 24px -8px;
 
   font-family: 'Segoe UI', system-ui, Roboto, sans-serif;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 150%;
   color: var(--text);
   background: var(--bg);
@@ -17,12 +21,4 @@
 
 body {
   margin: 0;
-}
-
-.page {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
 }
