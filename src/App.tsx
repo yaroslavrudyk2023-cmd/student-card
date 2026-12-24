@@ -1,235 +1,124 @@
 import { useEffect, useState } from 'react';
-import AddStudentForm, { type NewStudentInput } from './AddStudentForm';
-import StudentCard from './StudentCard';
+import TripSettings from './TripSettings';
+import ExpenseForm from './ExpenseForm';
+import ExpenseList from './ExpenseList';
+import BudgetSummary from './BudgetSummary';
+import { loadTrip, saveTrip } from './storage';
+import type { Category, Expense } from './types';
 import './App.css';
 
-interface Student {
-  id: number;
-  name: string;
-  group: string;
-  description: string;
-  hobbies: string[];
-}
-
-const FAVORITES_STORAGE_KEY = 'student-card:favorite-ids';
-const STUDENTS_STORAGE_KEY = 'student-card:students';
-
-const defaultStudents: Student[] = [
-  {
-    id: 1,
-    name: 'Ярослав Рудик',
-    group: 'ІСОм-26',
-    description:
-      'Магістрант ПНПУ ім. В. Г. Короленка, викладач і бібліотекар. Цікавлюся візуальним програмуванням, цифровими інструментами та автотехнікою.',
-    hobbies: [
-      'Інформатика та освітні технології',
-      'Відеомонтаж і анімація',
-      'Автомобільна діагностика',
-    ],
-  },
-  {
-    id: 2,
-    name: 'Олена Коваль',
-    group: 'ІСОм-26',
-    description:
-      'Навчаюся розробляти сучасні вебсайт-інтерфейси та адаптивні макети. Цікавлюся типографікою, доступністю й освітнім дизайном.',
-    hobbies: ['Вебдизайн', 'Читання', 'Фотографія'],
-  },
-  {
-    id: 3,
-    name: 'Андрій Мельник',
-    group: 'ІСОм-26',
-    description:
-      'Досліджую алгоритмічне мислення та методику викладання програмування у школі. Люблю створювати навчальні інтерактивні вправи.',
-    hobbies: ['Алгоритми', 'Настільні ігри', 'Краєзнавство'],
-  },
-];
-
-function isValidStudent(item: unknown): item is Student {
-  if (!item || typeof item !== 'object') return false;
-  const candidate = item as Record<string, unknown>;
-  return (
-    typeof candidate.id === 'number' &&
-    Number.isFinite(candidate.id) &&
-    typeof candidate.name === 'string' &&
-    typeof candidate.group === 'string' &&
-    typeof candidate.description === 'string' &&
-    Array.isArray(candidate.hobbies) &&
-    candidate.hobbies.every((hobby) => typeof hobby === 'string')
-  );
-}
-
-function loadStudents(): Student[] {
-  try {
-    const raw = window.localStorage.getItem(STUDENTS_STORAGE_KEY);
-    if (!raw) return defaultStudents;
-
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return defaultStudents;
-
-    const validStudents = parsed.filter(isValidStudent);
-    return validStudents.length > 0 ? validStudents : defaultStudents;
-  } catch {
-    return defaultStudents;
-  }
-}
-
-function loadFavoriteIds(): number[] {
-  try {
-    const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
-    if (!raw) return [];
-
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed.filter(
-      (item): item is number => typeof item === 'number' && Number.isFinite(item)
-    );
-  } catch {
-    return [];
-  }
-}
-
 function App() {
-  const [students, setStudents] = useState<Student[]>(loadStudents);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [favoriteIds, setFavoriteIds] = useState<number[]>(loadFavoriteIds);
-  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [trip, setTrip] = useState(loadTrip);
+  const [filter, setFilter] = useState<Category | 'all'>('all');
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(students));
-    } catch {
-      // Ігноруємо помилки запису в localStorage
-    }
-  }, [students]);
+    saveTrip(trip);
+  }, [trip]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        FAVORITES_STORAGE_KEY,
-        JSON.stringify(favoriteIds)
-      );
-    } catch {
-      // Ігноруємо помилки запису в localStorage
-    }
-  }, [favoriteIds]);
+  const applyTripSettings = (name: string, budget: number) => {
+    setTrip((prev) => ({ ...prev, name, budget }));
+  };
 
-  const handleAddStudent = (newStudent: NewStudentInput) => {
-    const nextId =
-      students.reduce((maxId, student) => Math.max(maxId, student.id), 0) + 1;
-
-    const createdStudent: Student = {
-      id: nextId,
-      ...newStudent,
+  const addExpense = (
+    name: string,
+    category: Category,
+    price: number,
+    quantity: number
+  ) => {
+    const newExpense: Expense = {
+      id: Date.now(),
+      name,
+      category,
+      price,
+      quantity,
     };
-
-    setStudents((prev) => [createdStudent, ...prev]);
+    setTrip((prev) => ({ ...prev, expenses: [...prev.expenses, newExpense] }));
   };
 
-  const toggleFavorite = (id: number) => {
-    setFavoriteIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const deleteExpense = (id: number) => {
+    setTrip((prev) => ({
+      ...prev,
+      expenses: prev.expenses.filter((expense) => expense.id !== id),
+    }));
   };
 
-  const clearFavorites = () => {
-    setFavoriteIds([]);
+  const clearPlan = () => {
+    setTrip({ name: '', budget: 0, expenses: [] });
+    setFilter('all');
+    setConfirmClear(false);
   };
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const filteredStudents = students.filter((student) => {
-    const matchesSearch = student.name.toLowerCase().includes(normalizedQuery);
-    const matchesFavorite = !onlyFavorites || favoriteIds.includes(student.id);
-    return matchesSearch && matchesFavorite;
-  });
+  const totalExpenses = trip.expenses.reduce(
+    (sum, expense) => sum + expense.price * expense.quantity,
+    0
+  );
+  const balance = trip.budget - totalExpenses;
+  const usedPercent =
+    trip.budget > 0 ? (totalExpenses / trip.budget) * 100 : 0;
 
   return (
     <main className="page">
-      <section className="students-section">
-        <h1 className="students-section__title">Довідник студентів</h1>
+      <h1 className="page__title">Калькулятор бюджету подорожі</h1>
 
-        <AddStudentForm onAddStudent={handleAddStudent} />
-
-        <div className="search-panel">
-          <div className="search-panel__controls">
-            <input
-              type="text"
-              className="search-panel__input"
-              placeholder="Пошук за ім’ям або прізвищем..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Пошук студентів за ім’ям або прізвищем"
-            />
-
-            {searchQuery && (
-              <button
-                type="button"
-                className="search-panel__clear"
-                onClick={() => setSearchQuery('')}
-              >
-                Очистити
-              </button>
-            )}
-          </div>
-
-          <div className="filter-bar">
-            <div className="filter-bar__tabs">
-              <button
-                type="button"
-                className={`filter-btn ${!onlyFavorites ? 'is-active' : ''}`}
-                onClick={() => setOnlyFavorites(false)}
-              >
-                Усі студенти ({students.length})
-              </button>
-              <button
-                type="button"
-                className={`filter-btn ${onlyFavorites ? 'is-active' : ''}`}
-                onClick={() => setOnlyFavorites(true)}
-              >
-                Лише обрані ({favoriteIds.length})
-              </button>
-              {favoriteIds.length > 0 && (
-                <button
-                  type="button"
-                  className="filter-btn filter-btn--clear"
-                  onClick={clearFavorites}
-                >
-                  Очистити обраних
-                </button>
-              )}
-            </div>
-
-            <p className="search-panel__count">
-              Обрано: {favoriteIds.length} | Показано: {filteredStudents.length}
-            </p>
-          </div>
+      <div className="page__columns">
+        <div className="page__column page__column--forms">
+          <TripSettings
+            name={trip.name}
+            budget={trip.budget}
+            onApply={applyTripSettings}
+          />
+          <ExpenseForm onAddExpense={addExpense} />
+          <BudgetSummary
+            tripName={trip.name}
+            budget={trip.budget}
+            totalExpenses={totalExpenses}
+            balance={balance}
+            usedPercent={usedPercent}
+          />
         </div>
 
-        {filteredStudents.length > 0 ? (
-          <div className="students-list">
-            {filteredStudents.map((student) => (
-              <StudentCard
-                key={student.id}
-                id={student.id}
-                name={student.name}
-                group={student.group}
-                description={student.description}
-                hobbies={student.hobbies}
-                isFavorite={favoriteIds.includes(student.id)}
-                onToggleFavorite={toggleFavorite}
-              />
-            ))}
+        <div className="page__column">
+          <ExpenseList
+            expenses={trip.expenses}
+            filter={filter}
+            onFilterChange={setFilter}
+            onDeleteExpense={deleteExpense}
+          />
+
+          <div className="clear-panel">
+            {!confirmClear ? (
+              <button
+                type="button"
+                className="btn btn--danger"
+                onClick={() => setConfirmClear(true)}
+              >
+                Очистити план
+              </button>
+            ) : (
+              <div className="clear-panel__confirm">
+                <p>Видалити назву подорожі, бюджет і всі витрати?</p>
+                <div className="clear-panel__actions">
+                  <button
+                    type="button"
+                    className="btn btn--danger"
+                    onClick={clearPlan}
+                  >
+                    Так, очистити
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setConfirmClear(false)}
+                  >
+                    Скасувати
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-        ) : (
-          <p className="students-empty">
-            {onlyFavorites
-              ? 'Обраних студентів за таким запитом не знайдено'
-              : 'Студентів не знайдено'}
-          </p>
-        )}
-      </section>
+        </div>
+      </div>
     </main>
   );
 }
